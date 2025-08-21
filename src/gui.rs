@@ -3,60 +3,10 @@
 use reqwest::blocking::Client;
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
-use slint::slint;
 use std::rc::Rc;
 use std::time::Duration;
 
-slint! {
-    import { Button, LineEdit, HorizontalBox, VerticalBox } from "std-widgets.slint";
-
-    export struct UserRow { id: int, id_text: string, name: string, email: string }
-
-    export component UsersApp inherits Window {
-        width: 600px;
-        height: 420px;
-        title: "User Manager";
-
-        in-out property <string> name;
-        in-out property <string> email;
-        in-out property <bool> is_editing;
-        in-out property <int> selected_id;
-
-        callback create_requested(string, string);
-        callback update_requested(int, string, string);
-        callback delete_requested(int);
-        callback refresh_requested();
-
-        in-out property <[UserRow]> users;
-
-        VerticalBox {
-            spacing: 8px;
-            Text { text: "Users"; font-size: 20px; }
-            HorizontalBox {
-                spacing: 8px;
-                Text { text: "Name:"; }
-                LineEdit { text <=> root.name; }
-                Text { text: "Email:"; }
-                LineEdit { text <=> root.email; }
-                Button { text: "Add"; clicked => { root.create_requested(root.name, root.email); } }
-                Button { text: "Refresh"; clicked => { root.refresh_requested(); } }
-            }
-
-            VerticalBox {
-                spacing: 6px;
-                for user[i] in users: HorizontalBox {
-                    spacing: 8px;
-                    Text { text: user.id_text; width: 40px; }
-                    Text { text: user.name; width: 160px; }
-                    Text { text: user.email; width: 200px; }
-                    Button { text: "Edit"; clicked => { root.name = user.name; root.email = user.email; root.is_editing = true; root.selected_id = user.id; } }
-                    Button { text: "Update"; clicked => { root.update_requested(user.id, root.name, root.email); } }
-                    Button { text: "Delete"; clicked => { root.delete_requested(user.id); } }
-                }
-            }
-        }
-    }
-}
+slint::include_modules!();
 
 const BASE_URL: &str = "http://127.0.0.1:3000";
 
@@ -85,7 +35,7 @@ fn api_list_users() -> Result<Vec<UserRow>, String> {
     let items: Vec<ApiUser> = resp.json().map_err(|e| e.to_string())?;
     let mapped = items
         .into_iter()
-        .map(|u| UserRow { id: u.id, id_text: u.id.to_string().into(), name: u.name.into(), email: u.email.into() })
+        .map(|u| UserRow { id: u.id, name: u.name.into(), email: u.email.into() })
         .collect();
     Ok(mapped)
 }

@@ -1,51 +1,47 @@
+import { Button, LineEdit, HorizontalBox, VerticalBox } from "std-widgets.slint";
+
+export struct UserRow { id: int, name: string, email: string }
+
 export component UsersApp inherits Window {
-    width: 500px;
-    height: 360px;
+    width: 600px;
+    height: 420px;
     title: "User Manager";
 
-    in-out property<string> name;
-    in-out property<string> email;
-    in-out property<bool> is_editing;
+    in-out property <string> name;
+    in-out property <string> email;
+    in-out property <bool> is_editing;
+    in-out property <int> selected_id;
 
-    callback create-requested(string name, string email);
-    callback update-requested(int id, string name, string email);
-    callback delete-requested(int id);
-    callback refresh-requested();
+    callback create_requested(string, string);
+    callback update_requested(int, string, string);
+    callback delete_requested(int);
+    callback refresh_requested();
 
-    in property<[ { id: int, name: string, email: string } ]> users;
+    in-out property <[UserRow]> users;
 
-    VerticalLayout {
+    VerticalBox {
         spacing: 8px;
         Text { text: "Users"; font-size: 20px; }
-        HorizontalLayout {
-            Text { text: "Name:" }
-            TextInput { text <=> root.name; }
-            Text { text: "Email:" }
-            TextInput { text <=> root.email; }
-            
-            if (!root.is_editing) {
-                Button { text: "Add"; clicked => { root.create-requested(root.name, root.email); } }
-            } else {
-                Button { text: "Update"; clicked => { if (list.current-item >= 0) { let row = users[list.current-item]; root.update-requested(row.id, root.name, root.email); } } }
-            }
-            Button { text: "Refresh"; clicked => { root.refresh-requested(); } }
+        HorizontalBox {
+            spacing: 8px;
+            Text { text: "Name:"; }
+            LineEdit { text <=> root.name; }
+            Text { text: "Email:"; }
+            LineEdit { text <=> root.email; }
+            Button { text: "Add"; visible: !root.is_editing; clicked => { root.create_requested(root.name, root.email); } }
+            Button { text: "Update"; visible: root.is_editing; clicked => { root.update_requested(root.selected_id, root.name, root.email); } }
+            Button { text: "Refresh"; clicked => { root.refresh_requested(); } }
         }
 
-        ListView {
-            for user in users : HorizontalLayout {
+        VerticalBox {
+            spacing: 6px;
+            for user[i] in users: HorizontalBox {
                 spacing: 8px;
-                Text { text: user.id.to-string(); width: 40px; }
+                Text { text: user.id; width: 40px; }
                 Text { text: user.name; width: 160px; }
                 Text { text: user.email; width: 180px; }
-                Button { text: "Edit"; clicked => { root.name = user.name; root.email = user.email; root.is_editing = true; list.current-item = index; } }
-                Button { text: "Delete"; clicked => { root.delete-requested(user.id); } }
-            }
-            viewport-y: list-viewport;
-            for := users;
-            
-            // Workaround to refer to current index in buttons
-            @children {
-                @global list := self;
+                Button { text: "Edit"; clicked => { root.name = user.name; root.email = user.email; root.is_editing = true; root.selected_id = user.id; } }
+                Button { text: "Delete"; clicked => { root.delete_requested(user.id); } }
             }
         }
     }

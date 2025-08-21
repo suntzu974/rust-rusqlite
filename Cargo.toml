@@ -14,6 +14,9 @@ thiserror = "2.0.16"
 slint = "1.6"
 reqwest = { version = "0.12", features = ["json", "blocking"] }
 
+[build-dependencies]
+slint-build = "1.6"
+
 [[bin]]
 name = "gui"
 path = "src/gui.rs"
